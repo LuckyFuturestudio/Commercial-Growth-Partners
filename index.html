@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGP — Commercial Growth Partners</title>
+    <link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400,500,600,700&f[]=cabinet-grotesk@400,500,700,800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F5F3EF;
+            --white: #ffffff;
+            --blue: #2228d5;
+            --blue-glow: rgba(34,40,213,0.35);
+            --blue-soft: rgba(34,40,213,0.04);
+            --blue-med: rgba(34,40,213,0.10);
+            --dark: #0A0A0A;
+            --dark-card: #111113;
+            --muted: #5C5750;
+            --muted-l: #8A857C;
+            --warm: #E8E4DD;
+            --line: rgba(10,10,10,0.07);
+            --line-s: rgba(10,10,10,0.12);
+            --serif: 'Sentient', Georgia, serif;
+            --sans: 'Cabinet Grotesk', 'Helvetica Neue', sans-serif;
+            --mono: 'IBM Plex Mono', monospace;
+            --pad: max(5vw, 28px);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-smooth: cubic-bezier(0.76, 0, 0.24, 1);
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        ::selection { background: var(--blue); color: #fff; }
+        html { font-size: 16px; cursor: none; }
+        body {
+            font-family: var(--serif);
+            background: var(--bg);
+            color: var(--dark);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            cursor: none;
+        }
+
+        /* ── Film Grain Overlay ── */
+        .grain {
+            position: fixed; inset: 0; z-index: 9998;
+            pointer-events: none;
+            opacity: 0.028;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 180px;
+            mix-blend-mode: multiply;
+        }
+
+        /* ── Preloader ── */
+        #preloader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--blue);
+            display: flex; align-items: center; justify-content: center;
+            will-change: transform;
+            overflow: hidden;
+        }
+        #preloader::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 30% 50%, rgba(255,255,255,0.08) 0%, transparent 70%);
+        }
+        #preloader.out {
+            transform: translateY(-100%);
+            transition: transform 1.2s var(--ease-smooth);
+        }
+        .pre-logo {
+            width: min(260px, 45vw);
+            opacity: 0;
+            z-index: 2;
+        }
+        .pre-logo svg { width: 100%; height: auto; display: block; }
+        .pre-octagon {
+            position: absolute;
+            right: -12vw;
+            width: 140vh;
+            opacity: 0;
+            z-index: 1;
+            animation: octaSpin 40s linear infinite;
+        }
+        @keyframes octaSpin { to { transform: rotate(360deg); } }
+        .pre-octagon svg { width: 100%; height: auto; display: block; }
+        .pre-counter {
+            position: absolute;
+            left: var(--pad);
+            bottom: var(--pad);
+            font-family: var(--mono);
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.7);
+            line-height: 1;
+            z-index: 2;
+        }
+        .pre-line {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0%; height: 3px;
+            background: rgba(255,255,255,0.15);
+            z-index: 2;
+        }
+
+        /* ── Custom Cursor (Blue Octagon) ── */
+        .cursor {
+            position: fixed; top: 0; left: 0;
+            width: 26px; height: 26px;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+                        height 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+                        opacity 0.3s;
+            will-change: transform;
+            opacity: 0;
+        }
+        .cursor.visible { opacity: 1; }
+        .cursor.hovering {
+            width: 64px; height: 64px;
+        }
+        .cursor svg { width: 100%; height: 100%; display: block; }
+        @media (max-width: 768px) { .cursor { display: none; } }
+        @media (pointer: coarse) { .cursor { display: none; } html, body { cursor: auto; } }
+
+        /* ── CGP Monogram ── */
+        .cgp-mark {
+            font-family: var(--sans);
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--dark);
+            text-decoration: none;
+            line-height: 1;
+            transition: color 0.3s;
+        }
+
+        /* ── Nav ── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 2rem var(--pad);
+            transition: background 0.5s, backdrop-filter 0.5s, padding 0.5s;
+        }
+        nav.scrolled {
+            background: rgba(245, 243, 239, 0.85);
+            backdrop-filter: blur(20px) saturate(1.8);
+            -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            padding: 1.4rem var(--pad);
+        }
+        .n-right { display: flex; align-items: center; gap: 3rem; }
+        .n-links { display: flex; gap: 2.8rem; list-style: none; }
+        .n-links a {
+            font-family: var(--mono); font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--muted); text-decoration: none;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .n-links a::after {
+            content: '';
+            position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 1px;
+            background: var(--blue);
+            transition: width 0.4s var(--ease-out);
+        }
+        .n-links a:hover { color: var(--dark); }
+        .n-links a:hover::after { width: 100%; }
+        .n-cta {
+            font-family: var(--mono); font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: #fff; text-decoration: none;
+            background: var(--dark);
+            padding: 0.65em 1.4em;
+            border-radius: 100px;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .n-cta:hover { background: var(--blue); transform: translateY(-1px); }
+
+        /* ── Sections ── */
+        section { position: relative; z-index: 1; }
+        .wrap { max-width: 1400px; margin: 0 auto; padding: 0 var(--pad); }
+
+        .tag {
+            font-family: var(--mono); font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--muted);
+            display: inline-flex; align-items: center; gap: 0.8rem;
+        }
+        .tag-dot {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: var(--blue);
+            flex-shrink: 0;
+        }
+
+        .rv { opacity: 0; transform: translateY(50px); }
+
+        /* ── Blue duotone ── */
+        .duo {
+            position: relative;
+            background: var(--blue);
+            overflow: hidden;
+        }
+        .duo::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(34,40,213,0.06) 0%, transparent 60%);
+            z-index: 1;
+        }
+        .duo img {
+            display: block; width: 100%; height: 100%;
+            object-fit: cover;
+            filter: grayscale(60%) contrast(1.0) brightness(1.15);
+            mix-blend-mode: multiply;
+            opacity: 0.95;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh; min-height: 100svh;
+            display: flex; flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 var(--pad) 6vh;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Ambient octagon watermark */
+        .hero-octa {
+            position: absolute;
+            top: 8vh; right: -8vw;
+            width: 55vw; max-width: 700px;
+            opacity: 0.025;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .hero-octa svg { width: 100%; height: auto; }
+
+        .hero-img {
+            position: absolute;
+            top: 14vh; right: var(--pad);
+            width: 32vw; max-width: 440px;
+            aspect-ratio: 3/4;
+            border-radius: 3px;
+            opacity: 0; transform: scale(0.94) translateY(20px);
+            z-index: 1;
+        }
+        /* Image caption label */
+        .hero-img-label {
+            position: absolute; bottom: -2rem; right: 0;
+            font-family: var(--mono); font-size: 0.65rem;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--muted-l);
+        }
+
+        .hero-label {
+            font-family: var(--mono); font-size: 0.68rem;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 3rem;
+            display: flex; align-items: center; gap: 1.4rem;
+            opacity: 0;
+            position: relative; z-index: 2;
+        }
+        .hero-label-pill {
+            background: var(--blue);
+            color: #fff;
+            padding: 0.5em 1em;
+            line-height: 1;
+            border-radius: 2px;
+        }
+        .hero-label-line {
+            width: 56px; height: 1px; background: var(--line-s);
+            transform-origin: left; transform: scaleX(0);
+        }
+
+        .hero-h {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(3.2rem, 6vw, 6.2rem);
+            line-height: 0.92;
+            letter-spacing: -0.035em;
+            color: var(--dark);
+            max-width: 58vw;
+            position: relative; z-index: 2;
+        }
+        .hero-h .w { display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.02; padding-bottom: 0.06em; }
+        .hero-h .wi { display: inline-block; transform: translateY(120%); will-change: transform; }
+        .hero-h .bl { color: var(--blue); font-style: italic; }
+
+        .hero-rule {
+            width: 100%; height: 1px;
+            background: var(--line-s);
+            margin: 6vh 0 2rem;
+            transform-origin: left; transform: scaleX(0);
+            position: relative; z-index: 2;
+        }
+        .hero-bottom {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            opacity: 0;
+            position: relative; z-index: 2;
+        }
+        .hero-desc {
+            font-family: var(--serif);
+            font-weight: 400; font-size: 1.05rem; line-height: 1.85;
+            color: var(--muted); max-width: 440px;
+        }
+        .scroll-cue {
+            display: flex; align-items: center; gap: 1rem;
+        }
+        .scroll-cue span {
+            font-family: var(--mono); font-size: 0.65rem;
+            letter-spacing: 0.16em; text-transform: uppercase;
+            color: var(--muted-l);
+        }
+        .scroll-line {
+            width: 48px; height: 1px; background: var(--line-s);
+            position: relative; overflow: hidden;
+        }
+        .scroll-line::after {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 1px; background: var(--blue);
+            animation: scrollSlide 2.5s ease-in-out infinite;
+        }
+        @keyframes scrollSlide {
+            0% { left: -100%; }
+            50% { left: 0; }
+            100% { left: 100%; }
+        }
+
+        /* ── Marquee ── */
+        .mq {
+            padding: 1.8rem 0;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            overflow: hidden;
+            background: var(--bg);
+            position: relative; z-index: 1;
+        }
+        .mq-track {
+            display: flex; gap: 2.5rem; white-space: nowrap;
+            will-change: transform;
+        }
+        .mq-item {
+            font-family: var(--sans); font-weight: 500;
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted-l); flex-shrink: 0;
+            display: flex; align-items: center; gap: 2.5rem;
+        }
+        .mq-dot { width: 4px; height: 4px; background: var(--blue); border-radius: 50%; flex-shrink: 0; }
+
+        /* ── About ── */
+        .about { padding: 24vh 0 18vh; }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 10rem;
+            margin-top: 4.5rem;
+            align-items: start;
+        }
+        .about-statement {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(1.9rem, 3.2vw, 3rem);
+            line-height: 1.2; letter-spacing: -0.025em;
+        }
+        .about-statement .bl { color: var(--blue); font-style: italic; }
+        .about-img {
+            width: 100%; aspect-ratio: 4/5;
+            border-radius: 3px;
+            margin-top: 4.5rem;
+        }
+        .about-right { padding-top: 0.5rem; }
+        .about-body {
+            font-family: var(--serif);
+            font-weight: 400; font-size: 1.05rem; line-height: 1.9;
+            color: var(--muted);
+        }
+        .about-body p + p { margin-top: 1.6rem; }
+
+        /* ── Logos / Trusted by ── */
+        .logos {
+            margin-top: 5rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--line);
+        }
+        .logos-label {
+            font-family: var(--mono); font-size: 0.65rem;
+            letter-spacing: 0.16em; text-transform: uppercase;
+            color: var(--muted-l);
+            margin-bottom: 1.8rem;
+        }
+        .logos-row {
+            display: flex; gap: 2.5rem; align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo-item {
+            font-family: var(--sans);
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            color: var(--muted-l);
+            transition: color 0.3s;
+            position: relative;
+        }
+        .logo-item::before {
+            content: '';
+            position: absolute; bottom: -2px; left: 0;
+            width: 0; height: 1px;
+            background: var(--dark);
+            transition: width 0.4s var(--ease-out);
+        }
+        .logo-item:hover { color: var(--dark); }
+        .logo-item:hover::before { width: 100%; }
+
+
+        /* ── Founder ── */
+        .founder { padding: 20vh 0; }
+        .founder-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 7rem;
+            margin-top: 4.5rem;
+            align-items: center;
+        }
+        .founder-photo {
+            width: 100%;
+            aspect-ratio: 4/5;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+            order: 2;
+        }
+        .founder-photo img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .founder-photo::before {
+            content: '';
+            position: absolute; top: -1px; right: -1px;
+            width: 60px; height: 60px;
+            border-top: 2px solid var(--blue);
+            border-right: 2px solid var(--blue);
+            z-index: 2;
+            opacity: 0.4;
+        }
+        .founder-info { order: 1; }
+        .founder-name {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: clamp(2rem, 3.2vw, 2.8rem);
+            letter-spacing: -0.035em;
+            margin-bottom: 0.3rem;
+        }
+        .founder-title {
+            font-family: var(--mono); font-size: 0.72rem;
+            letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--blue);
+            margin-bottom: 2.5rem;
+        }
+        .founder-bio {
+            font-family: var(--serif);
+            font-weight: 400; font-size: 1.05rem;
+            line-height: 1.95; color: var(--muted);
+        }
+        .founder-bio p + p { margin-top: 1.5rem; }
+        .founder-track {
+            display: flex; gap: 0.65rem; flex-wrap: wrap;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--line);
+        }
+        .founder-track-item {
+            font-family: var(--mono); font-size: 0.68rem;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--muted);
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--line-s);
+            border-radius: 100px;
+            transition: border-color 0.3s, color 0.3s, background 0.3s;
+        }
+        .founder-track-item:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+            background: var(--blue-soft);
+        }
+
+        @media (max-width: 1024px) {
+            .founder-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .founder-photo { max-width: 400px; order: 1; }
+            .founder-info { order: 2; }
+        }
+
+        /* ── Services ── */
+        .services { padding: 18vh 0; }
+        .svc-intro {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 4rem; align-items: end;
+            padding-bottom: 6rem;
+        }
+        .svc-h {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(1.9rem, 3.2vw, 3rem);
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            color: var(--dark);
+        }
+        .svc-sub {
+            font-family: var(--mono); font-size: 0.7rem;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--muted); max-width: 280px;
+            line-height: 2;
+            justify-self: end;
+        }
+        .svc-item {
+            border-top: 1px solid var(--line-s);
+            cursor: pointer; overflow: hidden;
+            transition: background 0.4s;
+        }
+        .svc-item:last-child { border-bottom: 1px solid var(--line-s); }
+        .svc-item:hover { background: transparent; }
+        .svc-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 2.4rem 0;
+            transition: padding 0.5s var(--ease-smooth);
+        }
+        .svc-item.open .svc-row { padding-bottom: 0.6rem; }
+        .svc-left { display: flex; align-items: center; gap: 3rem; }
+        .svc-num {
+            font-family: var(--mono); font-size: 0.68rem;
+            letter-spacing: 0.1em; color: var(--blue);
+            min-width: 3rem;
+            opacity: 0.5;
+        }
+        .svc-name {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+            letter-spacing: -0.025em;
+            transition: color 0.3s;
+        }
+        .svc-item:hover .svc-name { color: var(--blue); }
+        .svc-toggle {
+            width: 38px; height: 38px;
+            border: 1px solid var(--line-s);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 300; color: var(--muted);
+            transition: all 0.5s var(--ease-smooth);
+            flex-shrink: 0;
+        }
+        .svc-item:hover .svc-toggle { border-color: var(--blue); color: var(--blue); }
+        .svc-item.open .svc-toggle {
+            background: var(--blue); border-color: var(--blue); color: #fff;
+            transform: rotate(45deg);
+        }
+        .svc-expand {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.6s var(--ease-smooth), opacity 0.4s;
+            opacity: 0;
+        }
+        .svc-item.open .svc-expand { max-height: 240px; opacity: 1; }
+        .svc-expand-inner { padding: 0 0 2.8rem 6rem; }
+        .svc-desc {
+            font-family: var(--serif);
+            font-weight: 400; font-size: 1rem;
+            line-height: 1.9; color: var(--muted);
+            max-width: 520px;
+        }
+
+        /* ── Visual Break ── */
+
+
+        /* ── Testimonial (split layout) ── */
+        .testimonials { padding: 0; }
+        .test-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 80vh;
+        }
+        .test-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8vh var(--pad) 8vh calc(var(--pad) + 2vw);
+        }
+        .test-tag {
+            font-family: var(--mono); font-size: 0.65rem;
+            letter-spacing: 0.16em; text-transform: uppercase;
+            color: var(--muted-l);
+            margin-bottom: 3rem;
+        }
+        .test-quote {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+            line-height: 1.35;
+            letter-spacing: -0.02em;
+            color: var(--dark);
+            margin-bottom: 3rem;
+        }
+        .test-quote .word { color: var(--line-s); transition: color 0.3s; }
+        .test-quote .word.lit { color: var(--dark); }
+        .test-quote .word.lit-blue { color: var(--blue); font-style: italic; }
+        .test-author {
+            display: flex; align-items: center; gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--line);
+        }
+        .test-av {
+            width: 40px; height: 40px;
+            background: var(--dark); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--mono);
+            font-weight: 500; font-size: 0.6rem; color: #fff;
+            letter-spacing: 0.05em;
+        }
+        .test-name {
+            font-family: var(--sans);
+            font-weight: 600; font-size: 0.95rem;
+        }
+        .test-role {
+            font-family: var(--mono); font-size: 0.65rem;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--muted); margin-top: 0.15rem;
+        }
+        .test-image {
+            position: relative;
+            overflow: hidden;
+        }
+        .test-image img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ── CTA ── */
+        .cta {
+            padding: 22vh 0 16vh;
+            text-align: center; position: relative;
+            overflow: hidden;
+        }
+        .cta-octa {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 35vw; max-width: 500px;
+            opacity: 0.025;
+            pointer-events: none;
+        }
+        .cta-octa svg { width: 100%; height: auto; }
+        .cta-h {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(1.9rem, 3.2vw, 3rem);
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            max-width: 750px; margin: 2.5rem auto 3.5rem;
+            position: relative; z-index: 1;
+        }
+        .cta-h .bl { color: var(--blue); font-style: italic; }
+        .cta-btn {
+            display: inline-flex; align-items: center; gap: 0.7rem;
+            padding: 1rem 2.6rem;
+            background: var(--blue); color: #fff;
+            font-family: var(--mono); font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.14em; text-transform: uppercase;
+            text-decoration: none; border-radius: 100px;
+            border: none; cursor: pointer;
+            position: relative; z-index: 1;
+            transition: transform 0.4s var(--ease-out), box-shadow 0.4s;
+        }
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 50px rgba(34,40,213,0.3);
+        }
+        .cta-btn svg { transition: transform 0.3s var(--ease-out); }
+        .cta-btn:hover svg { transform: translateX(4px); }
+        .cta-email {
+            font-family: var(--mono); font-size: 0.72rem;
+            color: var(--muted-l); letter-spacing: 0.08em;
+            margin-top: 2rem;
+            position: relative; z-index: 1;
+        }
+        .cta-email a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .cta-email a:hover { color: var(--blue); }
+
+        /* ── Footer ── */
+        footer {
+            padding: 8rem var(--pad) 3rem;
+            border-top: 1px solid var(--line);
+            position: relative; z-index: 1;
+            background: var(--bg);
+        }
+        .f-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 6rem;
+        }
+        .f-brand-col {}
+        .f-brand-mark {
+            font-family: var(--sans);
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+        .f-brand-desc {
+            font-family: var(--serif);
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--muted);
+            max-width: 320px;
+        }
+        .f-col-title {
+            font-family: var(--mono); font-size: 0.68rem;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--muted-l);
+            margin-bottom: 1.5rem;
+        }
+        .f-col-links { list-style: none; }
+        .f-col-links li { margin-bottom: 0.9rem; }
+        .f-col-links a {
+            font-family: var(--serif);
+            font-size: 1rem;
+            color: var(--muted); text-decoration: none;
+            transition: color 0.3s;
+        }
+        .f-col-links a:hover { color: var(--dark); }
+        .f-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--line);
+        }
+        .f-copy {
+            font-family: var(--mono); font-size: 0.65rem;
+            color: var(--muted-l); letter-spacing: 0.06em;
+        }
+        .f-bottom-links { display: flex; gap: 2rem; }
+        .f-bottom-links a {
+            font-family: var(--mono); font-size: 0.68rem;
+            color: var(--muted-l); text-decoration: none;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        .f-bottom-links a:hover { color: var(--blue); }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .about-grid { grid-template-columns: 1fr; gap: 3.5rem; }
+            .test-split { grid-template-columns: 1fr; }
+            .svc-intro { grid-template-columns: 1fr; gap: 2rem; }
+            .svc-sub { justify-self: start; }
+            .hero-h { max-width: 100%; }
+            .hero-img { display: none; }
+            .case-grid { grid-template-columns: 1fr; }
+            .case-card:first-child { grid-row: auto; }
+            .case-card:first-child .case-img { aspect-ratio: 16/10; }
+            .f-grid { grid-template-columns: 1fr 1fr; gap: 3rem; }
+        }
+        @media (max-width: 768px) {
+            .n-links { display: none; }
+            .n-cta { display: none; }
+            .hero-h { font-size: clamp(2.8rem, 12vw, 5.5rem); }
+            .hero-bottom { flex-direction: column; gap: 2rem; align-items: flex-start; }
+            .scroll-cue { display: none; }
+.svc-expand-inner { padding-left: 0; }
+            .logos-row { gap: 1.8rem; }
+            .f-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .f-bottom { flex-direction: column; gap: 1.2rem; align-items: flex-start; }
+            .founder-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .founder-photo { max-width: 100%; order: 1; }
+            .founder-info { order: 2; }
+            .test-split { grid-template-columns: 1fr; }
+            .test-image { min-height: 50vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Film Grain Overlay -->
+    <div class="grain"></div>
+
+    <!-- Custom Cursor (Blue Octagon) -->
+    <div class="cursor" id="cursor">
+        <svg viewBox="0 0 84 79" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M39.7217 0.340813C40.8889 -0.113894 42.1843 -0.113894 43.3516 0.340813L69.3079 10.4523C70.542 10.9331 71.5349 11.8838 72.0688 13.0959L82.649 37.1184C83.2145 38.4025 83.2145 39.8651 82.649 41.1491L72.0688 65.1717C71.5349 66.3837 70.542 67.3345 69.3079 67.8153L43.3516 77.9268C42.1843 78.3815 40.8889 78.3815 39.7217 77.9268L13.7654 67.8153C12.5313 67.3345 11.5383 66.3837 11.0045 65.1716L0.424236 41.1491C-0.141297 39.8651 -0.141297 38.4025 0.424237 37.1184L11.0045 13.0959C11.5383 11.8838 12.5313 10.9331 13.7654 10.4523L39.7217 0.340813Z" fill="#2228d5"/>
+        </svg>
+    </div>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="pre-octagon" id="pre-octagon">
+            <svg viewBox="0 0 84 79" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M39.7217 0.340813C40.8889 -0.113894 42.1843 -0.113894 43.3516 0.340813L69.3079 10.4523C70.542 10.9331 71.5349 11.8838 72.0688 13.0959L82.649 37.1184C83.2145 38.4025 83.2145 39.8651 82.649 41.1491L72.0688 65.1717C71.5349 66.3837 70.542 67.3345 69.3079 67.8153L43.3516 77.9268C42.1843 78.3815 40.8889 78.3815 39.7217 77.9268L13.7654 67.8153C12.5313 67.3345 11.5383 66.3837 11.0045 65.1716L0.424236 41.1491C-0.141297 39.8651 -0.141297 38.4025 0.424237 37.1184L11.0045 13.0959C11.5383 11.8838 12.5313 10.9331 13.7654 10.4523L39.7217 0.340813Z" fill="rgba(0,0,0,0.06)"/>
+            </svg>
+        </div>
+        <div class="pre-logo" id="pre-logo">
+            <svg width="1025" height="366" viewBox="0 0 1025 366" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M168.5 357C69.5 357 9.5 300.5 9.5 213C9.5 92 96.5 4.49997 217 4.49997C254.5 4.49997 297 13.5 329.5 29L324.5 118.5H308.5C304 107.5 293.5 89.5 286.5 79C268.5 52.5 243 36 212.5 36C141.5 36 82 115.5 82 210C82 278 118.5 323 177 323C223.5 323 264 295 296.5 241.5H313L289 324C262.5 343 213.5 357 168.5 357ZM506.574 357C407.074 357 350.074 305 350.074 216.5C350.074 98 433.074 4.49997 557.574 4.49997C598.574 4.49997 642.574 14 674.074 31L666.574 118.5H650.074C647.074 109 638.574 94 633.074 85C610.574 49.5 589.074 36 556.074 36C478.574 36 422.574 117.5 422.574 213C422.574 280 460.574 323.5 521.574 323.5C543.574 323.5 567.574 318 579.074 310L585.574 262C587.074 252.5 588.074 247 588.074 241C588.074 230.5 584.074 224.5 570.074 217.5L553.074 210L555.074 194H689.074L686.574 210L675.074 215C663.074 220.5 658.574 227.5 656.574 241.5L645.074 321C610.074 344 560.574 357 506.574 357ZM848.98 352H698.48L700.98 336.5L719.98 328.5C736.98 321 742.48 314 744.48 297.5L775.48 76.5C776.48 68 777.98 60 777.98 55C777.98 45 773.98 39.5 760.48 33L743.98 25L746.48 9.49997H902.48C980.48 9.49997 1022.98 42 1022.98 99.5C1022.98 172.5 970.48 226 870.98 226H822.48L814.98 283.5C813.48 294.5 812.48 301 812.48 304.5C812.48 314.5 816.98 321 832.98 328.5L851.48 336.5L848.98 352ZM849.48 39L826.98 196.5H865.48C916.98 196.5 949.98 154.5 949.98 102C949.98 63 927.48 39 888.48 39H849.48Z" fill="white"/>
+                <path d="M981.185 276.707C982.352 276.252 983.648 276.252 984.815 276.707L1010.77 286.819C1012.01 287.299 1013 288.25 1013.53 289.462L1024.11 313.485C1024.68 314.769 1024.68 316.231 1024.11 317.515L1013.53 341.538C1013 342.75 1012.01 343.701 1010.77 344.181L984.815 354.293C983.648 354.748 982.352 354.748 981.185 354.293L955.229 344.181C953.995 343.701 953.002 342.75 952.468 341.538L941.888 317.515C941.322 316.231 941.322 314.769 941.888 313.485L952.468 289.462C953.002 288.25 953.995 287.299 955.229 286.819L981.185 276.707Z" fill="white"/>
+            </svg>
+        </div>
+        <div class="pre-counter" id="pre-counter">000</div>
+        <div class="pre-line" id="pre-line"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav id="nav">
+        <a href="#" class="cgp-mark"><img src="Media/Logo/CGP - logo - blue.svg" alt="CGP" style="height:24px; display:block;"></a>
+        <div class="n-right">
+            <ul class="n-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#founder">Founder</a></li>
+                <li><a href="#services">Services</a></li>
+            </ul>
+            <a href="#contact" class="n-cta">Get in Touch</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+        <!-- Ambient Octagon -->
+        <div class="hero-octa">
+            <svg viewBox="0 0 84 79" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M39.7217 0.340813C40.8889 -0.113894 42.1843 -0.113894 43.3516 0.340813L69.3079 10.4523C70.542 10.9331 71.5349 11.8838 72.0688 13.0959L82.649 37.1184C83.2145 38.4025 83.2145 39.8651 82.649 41.1491L72.0688 65.1717C71.5349 66.3837 70.542 67.3345 69.3079 67.8153L43.3516 77.9268C42.1843 78.3815 40.8889 78.3815 39.7217 77.9268L13.7654 67.8153C12.5313 67.3345 11.5383 66.3837 11.0045 65.1716L0.424236 41.1491C-0.141297 39.8651 -0.141297 38.4025 0.424237 37.1184L11.0045 13.0959C11.5383 11.8838 12.5313 10.9331 13.7654 10.4523L39.7217 0.340813Z" fill="currentColor"/>
+            </svg>
+        </div>
+
+        <div class="hero-img duo" id="hero-img">
+            <img src="Media/first image.jpg" alt="CGP — Commercial Growth Partners">
+            <div class="hero-img-label">London, 2024</div>
+        </div>
+
+        <div class="hero-label" id="hero-label">
+            <div class="hero-label-line"></div>
+            <span class="hero-label-pill">Est. 2025</span>
+            <span style="color:var(--muted-l)">Commercial Growth Partners</span>
+        </div>
+
+        <h1 class="hero-h" id="hero-h">
+            We partner with ambitious brands to unlock <span class="bl">growth</span>
+        </h1>
+
+        <div class="hero-rule" id="hero-rule"></div>
+
+        <div class="hero-bottom" id="hero-bottom">
+            <p class="hero-desc">20 years of commercial leadership across sport, media, and consumer brands — now embedded where ambitious brands need it most.</p>
+            <div class="scroll-cue">
+                <span>Scroll to explore</span>
+                <div class="scroll-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="mq">
+        <div class="mq-track" id="mq-track">
+            <span class="mq-item">Commercial Strategy <span class="mq-dot"></span></span>
+            <span class="mq-item">Sports Sponsorship <span class="mq-dot"></span></span>
+            <span class="mq-item">Brand Development <span class="mq-dot"></span></span>
+            <span class="mq-item">Health & Wellness <span class="mq-dot"></span></span>
+            <span class="mq-item">Partnerships <span class="mq-dot"></span></span>
+            <span class="mq-item">Revenue Growth <span class="mq-dot"></span></span>
+            <span class="mq-item">Media & Rights <span class="mq-dot"></span></span>
+            <span class="mq-item">Go-To-Market <span class="mq-dot"></span></span>
+            <span class="mq-item">Commercial Strategy <span class="mq-dot"></span></span>
+            <span class="mq-item">Sports Sponsorship <span class="mq-dot"></span></span>
+            <span class="mq-item">Brand Development <span class="mq-dot"></span></span>
+            <span class="mq-item">Health & Wellness <span class="mq-dot"></span></span>
+            <span class="mq-item">Partnerships <span class="mq-dot"></span></span>
+            <span class="mq-item">Revenue Growth <span class="mq-dot"></span></span>
+            <span class="mq-item">Media & Rights <span class="mq-dot"></span></span>
+            <span class="mq-item">Go-To-Market <span class="mq-dot"></span></span>
+        </div>
+    </div>
+
+    <!-- About -->
+    <section class="about" id="about">
+        <div class="wrap">
+            <div class="tag rv"><span class="tag-dot"></span> 01 — Who We Are</div>
+            <div class="about-grid">
+                <div class="about-left">
+                    <div class="about-statement rv">Commercial strategy for <span class="bl">sport</span>, wellness & consumer brands that need to move fast.</div>
+                    <div class="about-img duo rv">
+                        <img src="Media/boxer.jpg" alt="Athletic performance" loading="lazy">
+                    </div>
+                </div>
+                <div class="about-right">
+                    <div class="about-body rv">
+                        <p>CGP delivers the strategic firepower of a large commercial team without the overhead. We embed directly into your business — working alongside founders, commercial directors, and leadership teams to build the infrastructure that drives sustainable revenue.</p>
+                        <p>From sponsorship strategy to sales pipeline development, we focus exclusively on sport, health, wellness, and consumer brands that are ready to scale. No decks and disappearing acts — just hands-on delivery and measurable commercial outcomes.</p>
+                    </div>
+
+                    <div class="logos rv">
+                        <div class="logos-label">Trusted by</div>
+                        <div class="logos-row">
+                            <span class="logo-item">Venum</span>
+                            <span class="logo-item">Pure Ionic Water</span>
+                            <span class="logo-item">The Men's Health Clinic</span>
+                            <span class="logo-item">Li & Fung</span>
+                            <span class="logo-item">Birmingham City FC</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Founder -->
+    <section class="founder" id="founder">
+        <div class="wrap">
+            <div class="tag rv"><span class="tag-dot"></span> 02 — Founder</div>
+            <div class="founder-grid">
+                <div class="founder-info">
+                    <div class="founder-name rv">Martin Healy</div>
+                    <div class="founder-title rv">Founder & Commercial Director</div>
+                    <div class="founder-bio rv">
+                        <p>Two decades of commercial leadership across sport, media, and consumer brands. Martin has held senior commercial roles at Disney, ESPN, Birmingham City FC, Combat Sports Group, and Clear Channel — building and leading the teams responsible for revenue, partnerships, and brand strategy at scale.</p>
+                        <p>His experience spans rights-holder strategy, sponsorship sales, brand positioning, and go-to-market execution for global businesses. CGP is the distillation of that experience — making enterprise-level commercial thinking accessible to ambitious, scaling brands.</p>
+                    </div>
+                    <div class="founder-track rv">
+                        <span class="founder-track-item">Disney</span>
+                        <span class="founder-track-item">ESPN</span>
+                        <span class="founder-track-item">Birmingham City FC</span>
+                        <span class="founder-track-item">Combat Sports Group</span>
+                        <span class="founder-track-item">Clear Channel</span>
+                    </div>
+                </div>
+                <div class="founder-photo duo rv">
+                    <img src="Media/martin.jpeg" alt="Martin Healy — Founder, CGP">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section class="services" id="services">
+        <div class="wrap">
+            <div class="svc-intro">
+                <div>
+                    <div class="tag rv"><span class="tag-dot"></span> 03 — What We Do</div>
+                    <h2 class="svc-h rv" style="margin-top:2.5rem">Our Services</h2>
+                </div>
+                <div class="svc-sub rv">Strategic disciplines built on 20 years of commercial leadership in sport and media.</div>
+            </div>
+            <div class="svc-list">
+                <div class="svc-item rv">
+                    <div class="svc-row">
+                        <div class="svc-left">
+                            <span class="svc-num">01</span>
+                            <span class="svc-name">Commercial Strategy</span>
+                        </div>
+                        <div class="svc-toggle">+</div>
+                    </div>
+                    <div class="svc-expand">
+                        <div class="svc-expand-inner">
+                            <span class="svc-desc">End-to-end commercial planning — from market analysis and revenue modelling to go-to-market execution. Built on experience leading commercial functions at Disney, ESPN, and Clear Channel.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="svc-item rv">
+                    <div class="svc-row">
+                        <div class="svc-left">
+                            <span class="svc-num">02</span>
+                            <span class="svc-name">Sports Sponsorship & Partnerships</span>
+                        </div>
+                        <div class="svc-toggle">+</div>
+                    </div>
+                    <div class="svc-expand">
+                        <div class="svc-expand-inner">
+                            <span class="svc-desc">Identify, structure, and activate sponsorship and partnership deals that deliver genuine commercial value — not just logo placement. From rights-holder strategy to brand-side activation.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="svc-item rv">
+                    <div class="svc-row">
+                        <div class="svc-left">
+                            <span class="svc-num">03</span>
+                            <span class="svc-name">Brand & Marketing</span>
+                        </div>
+                        <div class="svc-toggle">+</div>
+                    </div>
+                    <div class="svc-expand">
+                        <div class="svc-expand-inner">
+                            <span class="svc-desc">Strategic brand positioning and marketing frameworks for sports, health, and wellness brands looking to scale. From consumer insight to campaign architecture.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="svc-item rv">
+                    <div class="svc-row">
+                        <div class="svc-left">
+                            <span class="svc-num">04</span>
+                            <span class="svc-name">Sales & Business Development</span>
+                        </div>
+                        <div class="svc-toggle">+</div>
+                    </div>
+                    <div class="svc-expand">
+                        <div class="svc-expand-inner">
+                            <span class="svc-desc">Build and optimise sales infrastructure, pipeline, and key account strategies. We bring the rigour of enterprise-level sales leadership to scaling businesses.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonial -->
+    <section class="testimonials" id="testimonials">
+        <div class="test-split">
+            <div class="test-content rv">
+                <div class="test-tag">What our clients say</div>
+                <p class="test-quote" id="tq">&ldquo;CGP brought a level of commercial thinking we'd never had access to before. Their sports and sponsorship expertise opened doors we didn't know existed — <span data-blue>revenue up, costs down</span>, and a strategy we actually believe in.&rdquo;</p>
+                <div class="test-author">
+                    <div class="test-av">VN</div>
+                    <div>
+                        <div class="test-name">Commercial Director</div>
+                        <div class="test-role">Venum</div>
+                    </div>
+                </div>
+            </div>
+            <div class="test-image duo">
+                <img src="Media/above-shot.jpg" alt="CGP partnership" loading="lazy">
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="contact">
+        <div class="wrap">
+            <!-- Background octagon -->
+            <div class="cta-octa">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="29.3,0 70.7,0 100,29.3 100,70.7 70.7,100 29.3,100 0,70.7 0,29.3" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="tag rv"><span class="tag-dot"></span> Let's Talk</div>
+            <h2 class="cta-h rv">Ready to unlock<br>your next phase of <span class="bl">growth</span>?</h2>
+            <a href="mailto:martin@commercialgrowthpartners.com" class="cta-btn rv">
+                Get in touch
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <div class="cta-email rv"><a href="mailto:martin@commercialgrowthpartners.com">martin@commercialgrowthpartners.com</a></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="wrap">
+            <div class="f-grid">
+                <div class="f-brand-col">
+                    <div class="f-brand-mark"><img src="Media/Logo/CGP - logo - black.svg" alt="CGP" style="height:22px; display:block;"></div>
+                    <p class="f-brand-desc">Enterprise-level commercial strategy and execution for ambitious sport, health, wellness, and consumer brands.</p>
+                </div>
+                <div>
+                    <div class="f-col-title">Navigate</div>
+                    <ul class="f-col-links">
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#founder">Founder</a></li>
+                        <li><a href="#services">Services</a></li>
+                            </ul>
+                </div>
+                <div>
+                    <div class="f-col-title">Services</div>
+                    <ul class="f-col-links">
+                        <li><a href="#services">Strategy</a></li>
+                        <li><a href="#services">Sponsorship</a></li>
+                        <li><a href="#services">Brand</a></li>
+                        <li><a href="#services">Sales</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="f-col-title">Connect</div>
+                    <ul class="f-col-links">
+                        <li><a href="mailto:martin@commercialgrowthpartners.com">Email</a></li>
+                        <li><a href="#">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="f-bottom">
+                <div class="f-copy">&copy; 2026 Commercial Growth Partners. All rights reserved.</div>
+                <div class="f-bottom-links">
+                    <a href="#">Privacy</a>
+                    <a href="#hero">Back to top &uarr;</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <script>
+    (function(){
+        'use strict';
+        gsap.registerPlugin(ScrollTrigger);
+
+        /* ── Lenis smooth scroll ── */
+        var lenis = new Lenis({
+            duration: 1.2,
+            easing: function(t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+            smoothWheel: true
+        });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(function(time) { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+
+        /* Anchor scroll — via Lenis */
+        document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(a.getAttribute('href'));
+                if (target) { lenis.scrollTo(target, { offset: -60 }); }
+            });
+        });
+
+        /* ── Nav scroll ── */
+        window.addEventListener('scroll', function() {
+            document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+        });
+
+        /* ── Service accordion ── */
+        document.querySelectorAll('.svc-item').forEach(function(item) {
+            item.querySelector('.svc-row').addEventListener('click', function() {
+                var isOpen = item.classList.contains('open');
+                document.querySelectorAll('.svc-item').forEach(function(i) { i.classList.remove('open'); });
+                if (!isOpen) item.classList.add('open');
+            });
+        });
+
+        /* ── Word split hero ── */
+        (function(){
+            var h = document.getElementById('hero-h');
+            if (!h) return;
+            var tmp = document.createElement('div');
+            tmp.innerHTML = h.innerHTML.trim();
+            var out = '';
+            tmp.childNodes.forEach(function(n) {
+                if (n.nodeType === 3) {
+                    n.textContent.split(/(\s+)/).forEach(function(w) {
+                        if (/^\s+$/.test(w)) out += w;
+                        else if (w) out += '<span class="w"><span class="wi">' + w + '</span></span>';
+                    });
+                } else {
+                    var words = n.textContent.trim().split(/(\s+)/);
+                    var inner = '';
+                    words.forEach(function(w) {
+                        if (/^\s+$/.test(w)) inner += w;
+                        else if (w) inner += '<span class="w"><span class="wi">' + w + '</span></span>';
+                    });
+                    var cl = n.cloneNode(false); cl.innerHTML = inner;
+                    out += cl.outerHTML;
+                }
+            });
+            h.innerHTML = out;
+        })();
+
+        /* ── Preloader ── */
+        var counterEl = document.getElementById('pre-counter');
+        var counterObj = { val: 0 };
+        var vh = window.innerHeight;
+        var pad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 28;
+        var tl = gsap.timeline({
+            onComplete: function() {
+                document.getElementById('preloader').classList.add('out');
+                setTimeout(runIntro, 200);
+            }
+        });
+        tl.to('#pre-octagon', { opacity: 1, duration: 1.2, ease: 'power2.out' }, 0)
+          .to('#pre-logo', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.3)
+          .to(counterObj, {
+            val: 100, duration: 3, ease: 'power2.inOut',
+            onUpdate: function() {
+                var v = Math.round(counterObj.val);
+                counterEl.textContent = v < 10 ? '00' + v : v < 100 ? '0' + v : '' + v;
+            }
+          }, 0)
+          /* Animate counter from bottom-left to top-left */
+          .fromTo('#pre-counter',
+            { bottom: pad + 'px' },
+            { bottom: (vh - pad - 16) + 'px', duration: 3, ease: 'power2.inOut' }, 0)
+          .to('#pre-line', { width: '100%', duration: 3, ease: 'power2.inOut' }, 0)
+          .to({}, { duration: 0.3 });
+
+        /* ── Marquee ── */
+        (function(){
+            var track = document.getElementById('mq-track');
+            if (!track) return;
+            var w = track.scrollWidth / 2;
+            gsap.to(track, { x: -w, duration: 35, ease: 'none', repeat: -1 });
+        })();
+
+        /* ── Parallax elements ── */
+        function setupParallax() {
+            // Hero octagon subtle rotate on scroll
+            gsap.to('.hero-octa', {
+                scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 2 },
+                rotation: 15, y: -80, ease: 'none'
+            });
+
+            // Hero image parallax
+            gsap.to('#hero-img', {
+                scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.5 },
+                y: -80, ease: 'none'
+            });
+
+            // CTA octagon rotation
+            gsap.to('.cta-octa', {
+                scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom top', scrub: 2 },
+                rotation: 45, ease: 'none'
+            });
+        }
+
+        /* ── Intro animations ── */
+        function runIntro() {
+            // Hero words
+            gsap.to('.wi', {
+                y: 0, duration: 1, stagger: 0.035,
+                ease: 'power3.out', delay: 0.1
+            });
+
+            // Hero image
+            gsap.to('#hero-img', {
+                opacity: 1, scale: 1, y: 0,
+                duration: 1.3, ease: 'power3.out', delay: 0.25
+            });
+
+            // Hero label
+            gsap.to('#hero-label', { opacity: 1, duration: 0.7, delay: 0.6, ease: 'power2.out' });
+            gsap.to('.hero-label-line', { scaleX: 1, duration: 0.7, delay: 0.7, ease: 'power2.inOut' });
+
+            // Hero rule
+            gsap.to('#hero-rule', { scaleX: 1, duration: 0.9, delay: 0.75, ease: 'power2.inOut' });
+
+            // Hero bottom
+            gsap.to('#hero-bottom', { opacity: 1, duration: 0.7, delay: 0.95, ease: 'power2.out' });
+
+            // Scroll-triggered reveals
+            gsap.utils.toArray('.rv').forEach(function(el) {
+                gsap.to(el, {
+                    scrollTrigger: { trigger: el, start: 'top 87%' },
+                    opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+                });
+            });
+
+            setupParallax();
+        }
+
+    })();
+
+    /* ── Scroll animations on .duo images ── */
+    (function(){
+        var duos = document.querySelectorAll('.duo');
+        duos.forEach(function(duo) {
+            var img = duo.querySelector('img');
+
+            /* Fade up on enter */
+            gsap.fromTo(duo,
+                { opacity: 0, y: 60 },
+                {
+                    opacity: 1, y: 0,
+                    duration: 1.2,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: duo,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    }
+                }
+            );
+
+            /* Zoom on image, parallax on whole container (blue + image move together) */
+            if (img) {
+                gsap.set(img, { scale: 1.2 });
+                gsap.to(img, {
+                    scale: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: duo,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 0.5
+                    }
+                });
+            }
+            var parent = duo.parentElement;
+            gsap.to(duo, {
+                yPercent: -8,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: parent || duo,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 0.5
+                }
+            });
+        });
+    })();
+
+    /* ── Testimonial quote — word-by-word light-up on scroll ── */
+    (function(){
+        var el = document.getElementById('tq');
+        if (!el) return;
+
+        /* Split text into word spans, preserving blue data-attribute */
+        var html = el.innerHTML;
+        /* Handle the data-blue span first */
+        html = html.replace(/<span data-blue>(.*?)<\/span>/g, function(_, inner) {
+            return inner.split(/\s+/).map(function(w) {
+                return '<span class="word" data-blue>' + w + '</span>';
+            }).join(' ');
+        });
+        /* Wrap remaining words (skip already wrapped ones) */
+        var temp = document.createElement('div');
+        temp.innerHTML = html;
+        function wrapText(node) {
+            if (node.nodeType === 3) {
+                var words = node.textContent.split(/(\s+)/);
+                var frag = document.createDocumentFragment();
+                words.forEach(function(w) {
+                    if (/^\s+$/.test(w)) {
+                        frag.appendChild(document.createTextNode(w));
+                    } else if (w) {
+                        var s = document.createElement('span');
+                        s.className = 'word';
+                        s.textContent = w;
+                        frag.appendChild(s);
+                    }
+                });
+                node.parentNode.replaceChild(frag, node);
+            } else if (node.nodeType === 1 && !node.classList.contains('word')) {
+                Array.from(node.childNodes).forEach(wrapText);
+            }
+        }
+        Array.from(temp.childNodes).forEach(wrapText);
+        el.innerHTML = temp.innerHTML;
+
+        var words = el.querySelectorAll('.word');
+        var total = words.length;
+
+        ScrollTrigger.create({
+            trigger: el,
+            start: 'top 80%',
+            end: 'bottom 40%',
+            scrub: 0.3,
+            onUpdate: function(self) {
+                var progress = self.progress;
+                words.forEach(function(w, i) {
+                    var threshold = i / total;
+                    if (progress > threshold) {
+                        w.classList.add(w.hasAttribute('data-blue') ? 'lit-blue' : 'lit');
+                    } else {
+                        w.classList.remove('lit', 'lit-blue');
+                    }
+                });
+            }
+        });
+    })();
+
+    /* ── Custom Cursor (mix-blend-mode difference) ── */
+    (function(){
+        var cursor = document.getElementById('cursor');
+        if (!cursor || window.matchMedia('(pointer: coarse)').matches) return;
+        var cx = 0, cy = 0, tx = 0, ty = 0;
+        document.addEventListener('mousemove', function(e) {
+            tx = e.clientX; ty = e.clientY;
+            if (!cursor.classList.contains('visible')) cursor.classList.add('visible');
+        });
+        function lerp() {
+            cx += (tx - cx) * 0.12;
+            cy += (ty - cy) * 0.12;
+            cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%)';
+            requestAnimationFrame(lerp);
+        }
+        lerp();
+        var hoverEls = document.querySelectorAll('a, button, .svc-item, .cta-btn, .n-cta, .founder-track-item, .logo-item');
+        hoverEls.forEach(function(el) {
+            el.addEventListener('mouseenter', function() { cursor.classList.add('hovering'); });
+            el.addEventListener('mouseleave', function() { cursor.classList.remove('hovering'); });
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preloader Option 1 — Stroke Draw-On</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background: #2228d5;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 2.5rem;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+    .logo-wrap {
+        width: 320px;
+        opacity: 0;
+        animation: fadeIn 0.3s ease forwards 0.2s;
+    }
+    .logo-wrap svg path {
+        fill: none;
+        stroke: white;
+        stroke-width: 2;
+        stroke-dasharray: 5000;
+        stroke-dashoffset: 5000;
+    }
+    .logo-wrap svg .letters {
+        animation: drawOn 2.8s cubic-bezier(0.65, 0, 0.35, 1) forwards 0.4s;
+    }
+    .logo-wrap svg .diamond {
+        animation: drawOn 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards 1.8s;
+    }
+    @keyframes drawOn {
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+    /* Fill in after stroke completes */
+    .logo-wrap svg .letters {
+        animation: drawOn 2.8s cubic-bezier(0.65, 0, 0.35, 1) forwards 0.4s,
+                   fillIn 0.8s ease forwards 3s;
+    }
+    .logo-wrap svg .diamond {
+        animation: drawOn 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards 1.8s,
+                   fillIn 0.6s ease forwards 2.8s;
+    }
+    @keyframes fillIn {
+        to { fill: white; stroke-width: 0; }
+    }
+    .progress {
+        width: 120px;
+        height: 1px;
+        background: rgba(255,255,255,0.15);
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        animation: fadeIn 0.3s ease forwards 0.5s;
+    }
+    .progress-fill {
+        position: absolute;
+        top: 0; left: 0; bottom: 0;
+        background: white;
+        width: 0;
+        animation: load 2.6s cubic-bezier(0.4, 0, 0.2, 1) forwards 0.6s;
+    }
+    @keyframes load {
+        to { width: 100%; }
+    }
+    .label {
+        font-size: 0.55rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.35);
+        opacity: 0;
+        animation: fadeIn 0.4s ease forwards 0.8s;
+    }
+    .replay {
+        position: fixed; bottom: 2rem; right: 2rem;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white; padding: 0.5rem 1.2rem;
+        font-size: 0.6rem; letter-spacing: 0.1em;
+        text-transform: uppercase; cursor: pointer;
+        border-radius: 100px; font-family: inherit;
+    }
+    .replay:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+    <div class="logo-wrap">
+        <svg width="1025" height="366" viewBox="0 0 1025 366" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="letters" d="M168.5 357C69.5 357 9.5 300.5 9.5 213C9.5 92 96.5 4.49997 217 4.49997C254.5 4.49997 297 13.5 329.5 29L324.5 118.5H308.5C304 107.5 293.5 89.5 286.5 79C268.5 52.5 243 36 212.5 36C141.5 36 82 115.5 82 210C82 278 118.5 323 177 323C223.5 323 264 295 296.5 241.5H313L289 324C262.5 343 213.5 357 168.5 357ZM506.574 357C407.074 357 350.074 305 350.074 216.5C350.074 98 433.074 4.49997 557.574 4.49997C598.574 4.49997 642.574 14 674.074 31L666.574 118.5H650.074C647.074 109 638.574 94 633.074 85C610.574 49.5 589.074 36 556.074 36C478.574 36 422.574 117.5 422.574 213C422.574 280 460.574 323.5 521.574 323.5C543.574 323.5 567.574 318 579.074 310L585.574 262C587.074 252.5 588.074 247 588.074 241C588.074 230.5 584.074 224.5 570.074 217.5L553.074 210L555.074 194H689.074L686.574 210L675.074 215C663.074 220.5 658.574 227.5 656.574 241.5L645.074 321C610.074 344 560.574 357 506.574 357ZM848.98 352H698.48L700.98 336.5L719.98 328.5C736.98 321 742.48 314 744.48 297.5L775.48 76.5C776.48 68 777.98 60 777.98 55C777.98 45 773.98 39.5 760.48 33L743.98 25L746.48 9.49997H902.48C980.48 9.49997 1022.98 42 1022.98 99.5C1022.98 172.5 970.48 226 870.98 226H822.48L814.98 283.5C813.48 294.5 812.48 301 812.48 304.5C812.48 314.5 816.98 321 832.98 328.5L851.48 336.5L848.98 352ZM849.48 39L826.98 196.5H865.48C916.98 196.5 949.98 154.5 949.98 102C949.98 63 927.48 39 888.48 39H849.48Z"/>
+            <path class="diamond" d="M981.185 276.707C982.352 276.252 983.648 276.252 984.815 276.707L1010.77 286.819C1012.01 287.299 1013 288.25 1013.53 289.462L1024.11 313.485C1024.68 314.769 1024.68 316.231 1024.11 317.515L1013.53 341.538C1013 342.75 1012.01 343.701 1010.77 344.181L984.815 354.293C983.648 354.748 982.352 354.748 981.185 354.293L955.229 344.181C953.995 343.701 953.002 342.75 952.468 341.538L941.888 317.515C941.322 316.231 941.322 314.769 941.888 313.485L952.468 289.462C953.002 288.25 953.995 287.299 955.229 286.819L981.185 276.707Z"/>
+        </svg>
+    </div>
+    <div class="progress"><div class="progress-fill"></div></div>
+    <div class="label">Option 1 — Stroke Draw-On</div>
+    <button class="replay" onclick="location.reload()">Replay</button>
+</body>
+</html>
